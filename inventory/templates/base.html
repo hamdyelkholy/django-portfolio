@@ -1,0 +1,51 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ SHOP_NAME }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+{% with u=request.resolver_match.url_name|default:'' %}
+<header class="navbar">
+  <div class="navbar-inner">
+    <a class="navbar-brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark">ب</span>
+      <span>{{ SHOP_NAME }}</span>
+    </a>
+    <nav class="nav-links">
+      <a class="nav-link {% if u == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">الرئيسية</a>
+      <a class="nav-link {% if 'product' in u %}active{% endif %}" href="{% url 'product-list' %}">الأصناف</a>
+      <a class="nav-link {% if 'movement' in u %}active{% endif %}" href="{% url 'movement-list' %}">حركات المخزون</a>
+      <a class="nav-link {% if 'invoice' in u %}active{% endif %}" href="{% url 'invoice-list' %}">الفواتير</a>
+    </nav>
+    <div class="nav-user">
+      <span>{{ user.get_full_name|default:user.username }}</span>
+      <form method="post" action="{% url 'logout' %}" style="margin:0">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline btn-sm">خروج</button>
+      </form>
+    </div>
+  </div>
+</header>
+{% endwith %}
+{% endif %}
+
+<main class="{% block container_class %}container{% endblock %}">
+  {% if messages %}
+    <div class="no-print">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+{% if user.is_authenticated %}
+<footer class="site-footer">{{ SHOP_NAME }} — {{ SHOP_PHONE }} · لوحة تحكم مبنية بـ Django</footer>
+{% endif %}
+</body>
+</html>

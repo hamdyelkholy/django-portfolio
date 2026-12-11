@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}الرئيسية — {{ SHOP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>الرئيسية</h1>
+    <p>ملخص سريع لحالة المحل اليوم</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'invoice-create' %}">فاتورة جديدة</a>
+    <a class="btn btn-outline" href="{% url 'movement-create' %}">حركة مخزون</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat">
+    <div class="stat-label">الأصناف المفعّلة</div>
+    <div class="stat-value">{{ products_count }}</div>
+    <div class="stat-hint">قيمة المخزون: {{ stock_value|money }} ج.م</div>
+  </div>
+  <div class="stat {% if low_stock_count %}alertish{% endif %}">
+    <div class="stat-label">أصناف تحتاج إعادة طلب</div>
+    <div class="stat-value">{{ low_stock_count }}</div>
+    <div class="stat-hint">الكمية الحالية أقل من أو تساوي حد الطلب</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">مبيعات الشهر</div>
+    <div class="stat-value">{{ month_total|money }} <small>ج.م</small></div>
+    <div class="stat-hint">{{ month_invoices_count }} فاتورة صادرة أو مدفوعة</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">فواتير مسودة</div>
+    <div class="stat-value">{{ draft_count }}</div>
+    <div class="stat-hint">لم تُصدر بعد ولم تُخصم من المخزون</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>أصناف تحتاج إعادة طلب</h2>
+    <a class="btn btn-outline btn-sm" href="{% url 'product-list' %}">كل الأصناف</a>
+  </div>
+  {% if low_stock %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>الصنف</th><th>الكود</th><th>المتاح</th><th>حد الطلب</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for product in low_stock %}
+        <tr>
+          <td>{{ product.name }}</td>
+          <td class="text-muted num">{{ product.sku }}</td>
+          <td class="num"><span class="badge {% if product.stock == 0 %}badge-danger{% else %}badge-warning{% endif %}">{{ product.stock }}</span></td>
+          <td class="num text-muted">{{ product.reorder_level }}</td>
+          <td><a class="btn btn-outline btn-sm" href="{% url 'movement-create' %}?product={{ product.pk }}">إضافة كمية</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>كل الأصناف في المخزون بمستوى جيد</strong>
+    لا يوجد صنف وصل إلى حد إعادة الطلب.
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>آخر الفواتير</h2>
+    <a class="btn btn-outline btn-sm" href="{% url 'invoice-list' %}">كل الفواتير</a>
+  </div>
+  {% if recent_invoices %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>الرقم</th><th>العميل</th><th>التاريخ</th><th>الحالة</th><th>الإجمالي</th></tr>
+      </thead>
+      <tbody>
+        {% for invoice in recent_invoices %}
+        <tr>
+          <td><a href="{% url 'invoice-detail' invoice.pk %}">{{ invoice.number }}</a></td>
+          <td>{{ invoice.customer_name }}</td>
+          <td class="num text-muted">{{ invoice.issue_date|date:"Y-m-d" }}</td>
+          <td>
+            {% if invoice.status == "paid" %}<span class="badge badge-success">مدفوعة</span>
+            {% elif invoice.status == "issued" %}<span class="badge badge-primary">صادرة</span>
+            {% else %}<span class="badge badge-muted">مسودة</span>{% endif %}
+          </td>
+          <td class="num">{{ invoice.total|money }} ج.م</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>لا توجد فواتير بعد</strong>
+    ابدأ بإنشاء أول فاتورة من زر «فاتورة جديدة».
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>آخر حركات المخزون</h2>
+    <a class="btn btn-outline btn-sm" href="{% url 'movement-list' %}">كل الحركات</a>
+  </div>
+  {% if recent_movements %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>الصنف</th><th>النوع</th><th>الكمية</th><th>المرجع</th><th>التاريخ</th></tr>
+      </thead>
+      <tbody>
+        {% for movement in recent_movements %}
+        <tr>
+          <td>{{ movement.product.name }}</td>
+          <td>
+            {% if movement.kind == "in" %}<span class="badge badge-success">إضافة</span>
+            {% else %}<span class="badge badge-warning">صرف</span>{% endif %}
+          </td>
+          <td class="num"><span class="signed">{{ movement.signed_quantity }}</span></td>
+          <td class="text-muted">{{ movement.reference|default:"—" }}</td>
+          <td class="num text-muted">{{ movement.created_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><strong>لا توجد حركات مخزون</strong>سجّل أول حركة إضافة.</div>
+  {% endif %}
+</div>
+{% endblock %}

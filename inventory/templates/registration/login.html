@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}تسجيل الدخول — {{ SHOP_NAME }}{% endblock %}
+{% block container_class %}auth-wrap{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>{{ SHOP_NAME }}</h1>
+  <p class="sub">سجّل الدخول للمتابعة إلى لوحة التحكم</p>
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-error">
+      {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="{{ form.username.id_for_label }}">اسم المستخدم</label>
+      <input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}"
+             class="form-control" autofocus autocomplete="username" required>
+    </div>
+    <div class="form-group">
+      <label for="{{ form.password.id_for_label }}">كلمة المرور</label>
+      <input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}"
+             class="form-control" autocomplete="current-password" required>
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-primary">دخول</button>
+  </form>
+</div>
+{% endblock %}

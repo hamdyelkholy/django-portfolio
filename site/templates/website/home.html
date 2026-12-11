@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ site.site_name }} | {{ site.tagline }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="eyebrow">{{ site.tagline }}</span>
+      <h1>{{ site.hero_title }}</h1>
+      <p class="lead">{{ site.hero_subtitle }}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{% url 'contact' %}">{{ site.hero_cta }}</a>
+        <a class="btn btn-outline" href="{% url 'services' %}">تعرّف على الخدمات</a>
+      </div>
+    </div>
+    <aside class="hero-panel">
+      <h3>لماذا نحن</h3>
+      <ul class="hero-list">
+        {% for item in highlights %}
+          <li><span class="check">✓</span><span><b>{{ item.title }}.</b> {{ item.text }}</span></li>
+        {% empty %}
+          <li><span class="check">✓</span><span>أضف مزاياك من لوحة الإدارة لتظهر هنا.</span></li>
+        {% endfor %}
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>خدماتنا</h2>
+      <p>ثلاث خدمات أساسية، ويمكنك إضافة المزيد من لوحة الإدارة في أي وقت.</p>
+    </div>
+    <div class="grid grid-3">
+      {% for service in services %}
+        <article class="card service-card">
+          <span class="card-num">{{ forloop.counter|stringformat:"02d" }}</span>
+          <h3>{{ service.title }}</h3>
+          <p class="muted">{{ service.summary }}</p>
+          <a class="btn btn-outline btn-sm" href="{% url 'services' %}">التفاصيل</a>
+        </article>
+      {% empty %}
+        <article class="card"><p class="muted">لا توجد خدمات بعد. أضفها من لوحة الإدارة.</p></article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="cta-band">
+      <div>
+        <h2>هل لديك مشروع تريد مناقشته؟</h2>
+        <p>أرسل لنا رسالة قصيرة وسنرد عليك خلال يوم عمل واحد.</p>
+      </div>
+      <a class="btn" href="{% url 'contact' %}">{{ site.hero_cta }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

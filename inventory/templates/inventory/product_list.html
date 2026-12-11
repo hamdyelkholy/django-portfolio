@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}الأصناف — {{ SHOP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>الأصناف</h1>
+    <p>{{ total_count }} صنف{% if query %} مطابق للبحث «{{ query }}»{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'product-create' %}">إضافة صنف</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <form method="get" class="toolbar-form">
+      <input type="search" name="q" value="{{ query }}" class="form-control"
+             placeholder="ابحث بالاسم أو الكود" style="min-width:240px">
+      <button type="submit" class="btn btn-outline">بحث</button>
+      {% if query %}<a class="btn btn-outline" href="{% url 'product-list' %}">إلغاء</a>{% endif %}
+    </form>
+  </div>
+
+  {% if products %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الصنف</th><th>الكود</th><th>الوحدة</th>
+          <th>سعر البيع</th><th>المتاح</th><th>حد الطلب</th><th>الحالة</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+        <tr>
+          <td>{{ product.name }}</td>
+          <td class="text-muted num">{{ product.sku }}</td>
+          <td class="text-muted">{{ product.unit }}</td>
+          <td class="num">{{ product.sale_price|money }} ج.م</td>
+          <td class="num">
+            <span class="badge {% if product.stock == 0 %}badge-danger{% elif product.stock <= product.reorder_level %}badge-warning{% else %}badge-success{% endif %}">{{ product.stock }}</span>
+          </td>
+          <td class="num text-muted">{{ product.reorder_level }}</td>
+          <td>
+            {% if product.is_active %}<span class="badge badge-primary">مفعّل</span>
+            {% else %}<span class="badge badge-muted">موقوف</span>{% endif %}
+          </td>
+          <td>
+            <div class="row-actions">
+              <a class="btn btn-outline btn-sm" href="{% url 'product-update' product.pk %}">تعديل</a>
+              <a class="btn btn-outline btn-sm" href="{% url 'movement-create' %}?product={{ product.pk }}">حركة</a>
+              <a class="btn btn-outline btn-sm" href="{% url 'product-delete' product.pk %}">حذف</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>لا توجد أصناف</strong>
+    {% if query %}جرّب كلمة بحث أخرى أو{% endif %} أضف صنفاً جديداً للبدء.
+  </div>
+  {% endif %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">السابق</a>
+  {% endif %}
+  <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">التالي</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

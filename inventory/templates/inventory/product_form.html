@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — {{ SHOP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ title }}</h1>
+    <p>املأ البيانات التالية ثم اضغط حفظ</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-outline" href="{% url 'product-list' %}">رجوع للأصناف</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+          {{ form.name }}
+          {% if form.name.errors %}<ul class="errorlist">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.sku.id_for_label }}">{{ form.sku.label }}</label>
+          {{ form.sku }}
+          <div class="help-text">كود فريد لكل صنف، بالأحرف الإنجليزية.</div>
+          {% if form.sku.errors %}<ul class="errorlist">{% for e in form.sku.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.unit.id_for_label }}">{{ form.unit.label }}</label>
+          {{ form.unit }}
+          {% if form.unit.errors %}<ul class="errorlist">{% for e in form.unit.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.cost_price.id_for_label }}">{{ form.cost_price.label }}</label>
+          {{ form.cost_price }}
+          {% if form.cost_price.errors %}<ul class="errorlist">{% for e in form.cost_price.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.sale_price.id_for_label }}">{{ form.sale_price.label }}</label>
+          {{ form.sale_price }}
+          {% if form.sale_price.errors %}<ul class="errorlist">{% for e in form.sale_price.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.reorder_level.id_for_label }}">{{ form.reorder_level.label }}</label>
+          {{ form.reorder_level }}
+          <div class="help-text">عندما تصل الكمية إلى هذا الرقم يظهر تنبيه في الرئيسية.</div>
+          {% if form.reorder_level.errors %}<ul class="errorlist">{% for e in form.reorder_level.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      </div>
+      <div class="form-group form-check">
+        {{ form.is_active }}
+        <label for="{{ form.is_active.id_for_label }}" style="margin:0">{{ form.is_active.label }}</label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">حفظ</button>
+        <a class="btn btn-outline" href="{% url 'product-list' %}">إلغاء</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

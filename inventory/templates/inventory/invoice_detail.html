@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}فاتورة {{ invoice.number }} — {{ SHOP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-header no-print">
+  <div>
+    <h1>فاتورة {{ invoice.number }}</h1>
+    <p>
+      {% if invoice.status == "paid" %}مدفوعة
+      {% elif invoice.status == "issued" %}صادرة
+      {% else %}مسودة{% endif %}
+      · {{ invoice.issue_date|date:"Y-m-d" }}
+    </p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-outline" onclick="window.print()">طباعة</button>
+    {% if invoice.status == "draft" %}
+      <a class="btn btn-outline" href="{% url 'invoice-update' invoice.pk %}">تعديل</a>
+      <form method="post" action="{% url 'invoice-issue' invoice.pk %}" style="margin:0">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">إصدار الفاتورة وخصم المخزون</button>
+      </form>
+    {% elif invoice.status == "issued" %}
+      <form method="post" action="{% url 'invoice-pay' invoice.pk %}" style="margin:0">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">تسجيل الدفع</button>
+      </form>
+    {% endif %}
+    <a class="btn btn-outline" href="{% url 'invoice-list' %}">كل الفواتير</a>
+  </div>
+</div>
+
+{% if invoice.status == "draft" and invoice.lines.exists %}
+  {% with problems=invoice.stock_problems %}
+    {% if problems %}
+      <div class="alert alert-warning no-print">
+        لا يكفي المخزون لإصدار هذه الفاتورة:
+        {% for problem in problems %}{{ problem }}{% if not forloop.last %} · {% endif %}{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+{% endif %}
+
+<div class="card invoice-doc">
+  <div class="card-body">
+    <div class="invoice-head">
+      <div>
+        <h2 style="margin:0">{{ SHOP_NAME }}</h2>
+        <div class="invoice-meta">{{ SHOP_PHONE }}</div>
+      </div>
+      <div class="invoice-meta" style="text-align:left">
+        <div><strong>رقم الفاتورة:</strong> {{ invoice.number }}</div>
+        <div><strong>التاريخ:</strong> {{ invoice.issue_date|date:"Y-m-d" }}</div>
+        <div>
+          <strong>الحالة:</strong>
+          {% if invoice.status == "paid" %}<span class="badge badge-success">مدفوعة</span>
+          {% elif invoice.status == "issued" %}<span class="badge badge-primary">صادرة</span>
+          {% else %}<span class="badge badge-muted">مسودة</span>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="invoice-meta" style="margin-bottom:1rem">
+      <div><strong>العميل:</strong> {{ invoice.customer_name }}</div>
+      {% if invoice.customer_phone %}<div><strong>الهاتف:</strong> {{ invoice.customer_phone }}</div>{% endif %}
+      {% if invoice.notes %}<div><strong>ملاحظات:</strong> {{ invoice.notes }}</div>{% endif %}
+    </div>
+
+    {% if invoice.lines.exists %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr>
+        </thead>
+        <tbody>
+          {% for line in invoice.lines.all %}
+          <tr>
+            <td>{{ line.description }}</td>
+            <td class="num">{{ line.quantity }}</td>
+            <td class="num">{{ line.unit_price|money }} ج.م</td>
+            <td class="num">{{ line.line_total|money }} ج.م</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="invoice-total">
+      <div class="totals">
+        <div><span>المجموع قبل الخصم</span><span class="num">{{ invoice.subtotal|money }} ج.م</span></div>
+        <div><span>الخصم</span><span class="num">{{ invoice.discount|money }} ج.م</span></div>
+        <div class="grand"><span>الإجمالي النهائي</span><span class="num">{{ invoice.total|money }} ج.م</span></div>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <strong>لا توجد بنود في هذه الفاتورة</strong>
+      أضف بنداً واحداً على الأقل من صفحة التعديل.
+    </div>
+    {% endif %}
+
+    <div class="invoice-meta" style="margin-top:1.5rem; font-size:.8rem">
+      أنشأها: {{ invoice.created_by.username|default:"—" }} ·
+      {{ invoice.created_at|date:"Y-m-d H:i" }}
+      {% if invoice.stock_applied %} · تم خصم الكميات من المخزون{% endif %}
+    </div>
+  </div>
+</div>
+
+{% if invoice.status == "draft" %}
+<div class="no-print" style="max-width:820px; margin:0 auto">
+  <form method="post" action="{% url 'invoice-delete' invoice.pk %}"
+        onsubmit="return confirm('هل تريد حذف هذه المسودة؟');" style="margin:0">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger btn-sm">حذف المسودة</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

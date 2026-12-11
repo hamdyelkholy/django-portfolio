@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}{% if invoice.pk %}تعديل فاتورة {{ invoice.number }}{% else %}فاتورة جديدة{% endif %} — {{ SHOP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{% if invoice.pk %}تعديل الفاتورة {{ invoice.number }}{% else %}فاتورة جديدة{% endif %}</h1>
+    <p>أضف بيانات العميل وبنود الفاتورة، والإجمالي يُحسَب تلقائياً</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-outline" href="{% url 'invoice-list' %}">رجوع للفواتير</a>
+  </div>
+</div>
+
+{% if form.non_field_errors or formset.non_form_errors %}
+  <div class="alert alert-error">
+    {{ form.non_field_errors }}
+    {{ formset.non_form_errors }}
+  </div>
+{% endif %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {{ formset.management_form }}
+
+  <div class="card">
+    <div class="card-header"><h2>بيانات العميل</h2></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="{{ form.customer_name.id_for_label }}">{{ form.customer_name.label }}</label>
+          {{ form.customer_name }}
+          {% if form.customer_name.errors %}<ul class="errorlist">{% for e in form.customer_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.customer_phone.id_for_label }}">{{ form.customer_phone.label }}</label>
+          {{ form.customer_phone }}
+          {% if form.customer_phone.errors %}<ul class="errorlist">{% for e in form.customer_phone.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.issue_date.id_for_label }}">{{ form.issue_date.label }}</label>
+          {{ form.issue_date }}
+          {% if form.issue_date.errors %}<ul class="errorlist">{% for e in form.issue_date.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+          {{ form.notes }}
+          {% if form.notes.errors %}<ul class="errorlist">{% for e in form.notes.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>بنود الفاتورة</h2>
+      <button type="button" class="btn btn-outline btn-sm" id="add-line">+ إضافة بند</button>
+    </div>
+    <div class="table-wrap">
+      <table class="table lines-table">
+        <thead>
+          <tr>
+            <th style="min-width:200px">الصنف</th>
+            <th>الوصف</th>
+            <th style="width:90px">الكمية</th>
+            <th style="width:120px">سعر الوحدة</th>
+            <th style="width:110px">الإجمالي</th>
+            <th style="width:70px">حذف</th>
+          </tr>
+        </thead>
+        <tbody id="lines-body">
+          {% for line_form in formset %}
+          <tr class="line-row">
+            <td>{{ line_form.id }}{{ line_form.product }}</td>
+            <td class="col-desc">{{ line_form.description }}</td>
+            <td>{{ line_form.quantity }}</td>
+            <td>{{ line_form.unit_price }}</td>
+            <td class="num line-total">0.00</td>
+            <td>{{ line_form.DELETE }}</td>
+          </tr>
+          {% if line_form.errors %}
+          <tr class="line-errors">
+            <td colspan="6">
+              <ul class="errorlist">
+                {% for field in line_form %}{% for e in field.errors %}<li>{{ field.label }}: {{ e }}</li>{% endfor %}{% endfor %}
+              </ul>
+            </td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="invoice-total">
+      <div class="form-group" style="margin:0; max-width:220px">
+        <label for="{{ form.discount.id_for_label }}">{{ form.discount.label }}</label>
+        {{ form.discount }}
+        {% if form.discount.errors %}<ul class="errorlist">{% for e in form.discount.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="totals">
+        <div><span>المجموع قبل الخصم</span><span class="num"><span id="subtotal-value">0.00</span> ج.م</span></div>
+        <div class="grand"><span>الإجمالي النهائي</span><span class="num"><span id="total-value">0.00</span> ج.م</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions" style="border:0; padding-top:0">
+    <button type="submit" class="btn btn-primary">حفظ الفاتورة</button>
+    <a class="btn btn-outline" href="{% url 'invoice-list' %}">إلغاء</a>
+  </div>
+</form>
+
+<template id="empty-line-template">
+  <tr class="line-row">
+    <td>{{ formset.empty_form.id }}{{ formset.empty_form.product }}</td>
+    <td class="col-desc">{{ formset.empty_form.description }}</td>
+    <td>{{ formset.empty_form.quantity }}</td>
+    <td>{{ formset.empty_form.unit_price }}</td>
+    <td class="num line-total">0.00</td>
+    <td>{{ formset.empty_form.DELETE }}</td>
+  </tr>
+</template>
+
+<script>
+(function () {
+  "use strict";
+  var PRODUCTS = {
+    {% for p in products %}"{{ p.pk }}": {name: "{{ p.name|escapejs }}", price: "{{ p.sale_price }}"}{% if not forloop.last %},{% endif %}{% endfor %}
+  };
+  var totalForms = document.getElementById("id_lines-TOTAL_FORMS");
+  var tbody = document.getElementById("lines-body");
+  var template = document.getElementById("empty-line-template");
+  var discountInput = document.getElementById("id_discount");
+
+  function money(value) { return value.toFixed(2); }
+
+  function recalc() {
+    var subtotal = 0;
+    tbody.querySelectorAll("tr.line-row").forEach(function (row) {
+      var qty = parseFloat(row.querySelector(".line-qty").value) || 0;
+      var price = parseFloat(row.querySelector(".line-price").value) || 0;
+      var deleteBox = row.querySelector('input[name$="-DELETE"]');
+      var cell = row.querySelector(".line-total");
+      var lineTotal = qty * price;
+      if (cell) { cell.textContent = money(lineTotal); }
+      if (!(deleteBox && deleteBox.checked)) { subtotal += lineTotal; }
+    });
+    var discount = parseFloat(discountInput.value) || 0;
+    var total = Math.max(subtotal - discount, 0);
+    document.getElementById("subtotal-value").textContent = money(subtotal);
+    document.getElementById("total-value").textContent = money(total);
+  }
+
+  function fillFromProduct(row) {
+    var select = row.querySelector(".line-product");
+    var data = PRODUCTS[select.value];
+    if (!data) { return; }
+    var description = row.querySelector('input[name$="-description"]');
+    var price = row.querySelector(".line-price");
+    if (description && !description.value) { description.value = data.name; }
+    if (price && (!price.value || parseFloat(price.value) === 0)) { price.value = data.price; }
+  }
+
+  tbody.addEventListener("change", function (event) {
+    var row = event.target.closest("tr.line-row");
+    if (!row) { return; }
+    if (event.target.classList.contains("line-product")) { fillFromProduct(row); }
+    recalc();
+  });
+
+  tbody.addEventListener("input", function (event) {
+    if (event.target.matches(".line-qty, .line-price")) { recalc(); }
+  });
+
+  document.getElementById("add-line").addEventListener("click", function () {
+    var index = parseInt(totalForms.value, 10);
+    tbody.insertAdjacentHTML("beforeend", template.innerHTML.replace(/__prefix__/g, index));
+    totalForms.value = index + 1;
+    recalc();
+  });
+
+  discountInput.addEventListener("input", recalc);
+  recalc();
+})();
+</script>
+{% endblock %}

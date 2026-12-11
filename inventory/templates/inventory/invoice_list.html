@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}الفواتير — {{ SHOP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>الفواتير</h1>
+    <p>{{ total_count }} فاتورة</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'invoice-create' %}">فاتورة جديدة</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="nav-links">
+      <a class="nav-link {% if not status %}active{% endif %}" href="{% url 'invoice-list' %}">الكل</a>
+      {% for value, label in status_choices %}
+        <a class="nav-link {% if status == value %}active{% endif %}"
+           href="?status={{ value }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if invoices %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>الرقم</th><th>العميل</th><th>التاريخ</th><th>عدد القطع</th>
+            <th>الإجمالي</th><th>الحالة</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for invoice in invoices %}
+        <tr>
+          <td><a href="{% url 'invoice-detail' invoice.pk %}">{{ invoice.number }}</a></td>
+          <td>{{ invoice.customer_name }}</td>
+          <td class="num text-muted">{{ invoice.issue_date|date:"Y-m-d" }}</td>
+          <td class="num text-muted">{{ invoice.items_count }}</td>
+          <td class="num">{{ invoice.total|money }} ج.م</td>
+          <td>
+            {% if invoice.status == "paid" %}<span class="badge badge-success">مدفوعة</span>
+            {% elif invoice.status == "issued" %}<span class="badge badge-primary">صادرة</span>
+            {% else %}<span class="badge badge-muted">مسودة</span>{% endif %}
+          </td>
+          <td><a class="btn btn-outline btn-sm" href="{% url 'invoice-detail' invoice.pk %}">عرض</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>لا توجد فواتير</strong>
+    أنشئ أول فاتورة من زر «فاتورة جديدة».
+  </div>
+  {% endif %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if status %}&status={{ status }}{% endif %}">السابق</a>{% endif %}
+  <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if status %}&status={{ status }}{% endif %}">التالي</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

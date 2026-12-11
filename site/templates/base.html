@@ -1,0 +1,78 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.site_name }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.tagline }}{% endblock %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+{% with page=request.resolver_match.url_name %}
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="{% url 'home' %}">
+      <span class="brand-mark">{{ site.site_name|slice:":1" }}</span>
+      <span>
+        {{ site.site_name }}
+        {% if site.tagline %}<small>{{ site.tagline }}</small>{% endif %}
+      </span>
+    </a>
+    <nav class="nav-links">
+      <a class="nav-link {% if page == 'home' %}active{% endif %}" href="{% url 'home' %}">الرئيسية</a>
+      <a class="nav-link {% if page == 'about' %}active{% endif %}" href="{% url 'about' %}">من نحن</a>
+      <a class="nav-link {% if page == 'services' %}active{% endif %}" href="{% url 'services' %}">الخدمات</a>
+      <a class="nav-link {% if page == 'contact' %}active{% endif %}" href="{% url 'contact' %}">تواصل معنا</a>
+      <a class="btn btn-primary btn-sm" href="{% url 'contact' %}">{{ site.hero_cta }}</a>
+    </nav>
+  </div>
+</header>
+{% endwith %}
+
+<main>
+  {% if messages %}
+    <div class="wrap" style="padding-top:1.25rem">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>{{ site.site_name }}</h4>
+        <p>{{ site.tagline }}</p>
+        {% if site.footer_note %}<p style="font-size:.82rem">{{ site.footer_note }}</p>{% endif %}
+      </div>
+      <div>
+        <h4>روابط سريعة</h4>
+        <ul>
+          <li><a href="{% url 'home' %}">الرئيسية</a></li>
+          <li><a href="{% url 'about' %}">من نحن</a></li>
+          <li><a href="{% url 'services' %}">الخدمات</a></li>
+          <li><a href="{% url 'contact' %}">تواصل معنا</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>بيانات التواصل</h4>
+        <ul>
+          {% if site.phone %}<li>هاتف: <a class="ltr" href="tel:{{ site.phone }}">{{ site.phone }}</a></li>{% endif %}
+          {% if site.whatsapp %}<li>واتساب: <span class="ltr">{{ site.whatsapp }}</span></li>{% endif %}
+          {% if site.email %}<li>بريد: <a class="ltr" href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+          {% if site.address %}<li>{{ site.address }}</li>{% endif %}
+          {% if site.working_hours %}<li>{{ site.working_hours }}</li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {% now "Y" %} {{ site.site_name }}. جميع الحقوق محفوظة.</span>
+      <span>الموقع مبني بـ Django</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

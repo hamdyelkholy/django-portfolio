@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}حركات المخزون — {{ SHOP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>حركات المخزون</h1>
+    <p>{{ total_count }} حركة مسجّلة</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'movement-create' %}">حركة جديدة</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <form method="get" class="toolbar-form">
+      <select name="product" class="form-select" style="min-width:200px">
+        <option value="">كل الأصناف</option>
+        {% for product in products %}
+          <option value="{{ product.pk }}" {% if selected_product == product.pk|stringformat:"s" %}selected{% endif %}>{{ product.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="kind" class="form-select" style="min-width:160px">
+        <option value="">الكل</option>
+        <option value="in" {% if selected_kind == "in" %}selected{% endif %}>إضافة</option>
+        <option value="out" {% if selected_kind == "out" %}selected{% endif %}>صرف</option>
+      </select>
+      <button type="submit" class="btn btn-outline">تصفية</button>
+      {% if selected_product or selected_kind %}
+        <a class="btn btn-outline" href="{% url 'movement-list' %}">إلغاء</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if movements %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>التاريخ</th><th>الصنف</th><th>النوع</th><th>الكمية</th>
+            <th>تكلفة الوحدة</th><th>المرجع</th><th>ملاحظات</th><th>بواسطة</th></tr>
+      </thead>
+      <tbody>
+        {% for movement in movements %}
+        <tr>
+          <td class="num text-muted">{{ movement.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ movement.product.name }}</td>
+          <td>
+            {% if movement.kind == "in" %}<span class="badge badge-success">إضافة</span>
+            {% else %}<span class="badge badge-warning">صرف</span>{% endif %}
+          </td>
+          <td class="num"><span class="signed">{{ movement.signed_quantity }}</span></td>
+          <td class="num text-muted">{% if movement.unit_cost %}{{ movement.unit_cost|money }} ج.م{% else %}—{% endif %}</td>
+          <td class="text-muted">{{ movement.reference|default:"—" }}</td>
+          <td class="text-muted">{{ movement.note|default:"—" }}</td>
+          <td class="text-muted">{{ movement.created_by.username|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>لا توجد حركات مطابقة</strong>
+    سجّل حركة إضافة عند وصول بضاعة جديدة، أو حركة صرف عند سحب كمية.
+  </div>
+  {% endif %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">السابق</a>{% endif %}
+  <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">التالي</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

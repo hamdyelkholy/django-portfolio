@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}من نحن | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <div class="about-grid">
+      <div class="prose">
+        <span class="eyebrow">تعريف</span>
+        <h1>{{ site.about_heading }}</h1>
+        <div>{{ site.about_text|linebreaks }}</div>
+        {% if site.about_note %}
+          <div class="muted">{{ site.about_note|linebreaks }}</div>
+        {% endif %}
+        <p style="margin-top:1.5rem">
+          <a class="btn btn-primary" href="{% url 'contact' %}">{{ site.hero_cta }}</a>
+        </p>
+      </div>
+
+      <aside class="card">
+        <h3>باختصار</h3>
+        <ul class="fact-list">
+          <li><span>اسم النشاط</span><b>{{ site.site_name }}</b></li>
+          <li><span>عدد الخدمات</span><b>{{ services_count }} خدمة</b></li>
+          {% if site.address %}<li><span>العنوان</span><b>{{ site.address }}</b></li>{% endif %}
+          {% if site.working_hours %}<li><span>مواعيد العمل</span><b>{{ site.working_hours }}</b></li>{% endif %}
+          {% if site.phone %}<li><span>الهاتف</span><b class="ltr">{{ site.phone }}</b></li>{% endif %}
+          {% if site.email %}<li><span>البريد</span><b class="ltr">{{ site.email }}</b></li>{% endif %}
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

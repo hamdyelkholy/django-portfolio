@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}الخدمات | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">خدماتنا</span>
+      <h1>ما نقدّمه</h1>
+      <p>كل خدمة يمكن تعديل اسمها ووصفها وترتيبها من لوحة الإدارة دون لمس الكود.</p>
+    </div>
+
+    {% if services %}
+      <div class="grid grid-2">
+        {% for service in services %}
+          <article class="card service-detail">
+            <span class="card-num">{{ forloop.counter|stringformat:"02d" }}</span>
+            <h3>{{ service.title }}</h3>
+            <p class="muted">{{ service.summary }}</p>
+            {% if service.description %}
+              <div class="muted">{{ service.description|linebreaks }}</div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card">
+        <p class="muted">لا توجد خدمات منشورة حالياً.</p>
+      </div>
+    {% endif %}
+
+    <div class="cta-band" style="margin-top:2.5rem">
+      <div>
+        <h2>لم تجد ما تبحث عنه؟</h2>
+        <p>أخبرنا بما تحتاجه وسنوضح إن كان في مقدرتنا تنفيذه.</p>
+      </div>
+      <a class="btn" href="{% url 'contact' %}">أرسل رسالة</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

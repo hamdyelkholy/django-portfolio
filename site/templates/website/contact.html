@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}تواصل معنا | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div class="card">
+        <h1 style="font-size:1.4rem">أرسل لنا رسالة</h1>
+        <p class="muted" style="font-size:.92rem">املأ الحقول التالية وسنرد على بريدك.</p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {{ form.website_url }}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-error">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+              {{ form.name }}
+              {% if form.name.errors %}<ul class="errorlist">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+              {{ form.email }}
+              {% if form.email.errors %}<ul class="errorlist">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+              {{ form.phone }}
+              {% if form.phone.errors %}<ul class="errorlist">{% for e in form.phone.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
+              {{ form.subject }}
+              {% if form.subject.errors %}<ul class="errorlist">{% for e in form.subject.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+            {{ form.message }}
+            {% if form.message.errors %}<ul class="errorlist">{% for e in form.message.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">إرسال الرسالة</button>
+          <p class="hint">بإرسالك الرسالة أنت توافق على أن نستخدم بريدك للرد عليك فقط.</p>
+        </form>
+      </div>
+
+      <aside class="card">
+        <h3>بيانات التواصل</h3>
+        <ul class="fact-list">
+          {% if site.phone %}<li><span>الهاتف</span><b><a class="ltr" href="tel:{{ site.phone }}">{{ site.phone }}</a></b></li>{% endif %}
+          {% if site.whatsapp %}<li><span>واتساب</span><b class="ltr">{{ site.whatsapp }}</b></li>{% endif %}
+          {% if site.email %}<li><span>البريد</span><b><a class="ltr" href="mailto:{{ site.email }}">{{ site.email }}</a></b></li>{% endif %}
+          {% if site.address %}<li><span>العنوان</span><b>{{ site.address }}</b></li>{% endif %}
+          {% if site.working_hours %}<li><span>مواعيد العمل</span><b>{{ site.working_hours }}</b></li>{% endif %}
+        </ul>
+        <p class="hint" style="margin-top:1rem">تصل رسالتك إلى بريد النشاط مباشرة، وتُحفظ نسخة في لوحة الإدارة.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
